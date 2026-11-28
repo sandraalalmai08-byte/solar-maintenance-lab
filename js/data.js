@@ -74,6 +74,13 @@ SML.REFERENCES = [
     doi: "10.1016/j.rser.2010.07.065"
   },
   {
+    authors: "Benghanem, M., Almohammedi, A., Khan, M. T., & Al-Masraqi, A.",
+    year: 2018,
+    title: "Effect of dust accumulation on the performance of photovoltaic panels in desert countries: A case study for Madinah, Saudi Arabia",
+    source: "International Journal of Power Electronics and Drive Systems, 9(3), 1356–1366",
+    doi: "10.11591/ijpeds.v9.i3.pp1356-1366"
+  },
+  {
     authors: "Adinoyi, M. J., & Said, S. A. M.",
     year: 2013,
     title: "Effect of dust accumulation on the power outputs of solar photovoltaic modules",
@@ -107,6 +114,34 @@ SML.REFERENCES = [
     title: "Quantifying soiling loss directly from PV yield",
     source: "IEEE Journal of Photovoltaics, 8(2), 547–551",
     doi: "10.1109/JPHOTOV.2017.2784682"
+  },
+  {
+    authors: "Khadka, N., Bista, A., Adhikari, B., Shrestha, A., Bista, D., & Adhikary, B.",
+    year: 2020,
+    title: "Current practices of solar photovoltaic panel cleaning system and future prospects of machine learning implementation",
+    source: "IEEE Access, 8, 135948–135962",
+    doi: "10.1109/ACCESS.2020.3011553"
+  },
+  {
+    authors: "Liu, Y., Li, H., Li, L., Yin, X., Wu, X., Su, Z., Gao, F., Cai, B., Tang, L., & Zhou, S.",
+    year: 2024,
+    title: "Solar photovoltaic panel soiling accumulation and removal methods: A review",
+    source: "IET Renewable Power Generation, 18(16), 4097–4118",
+    doi: "10.1049/rpg2.12940"
+  },
+  {
+    authors: "Gandomzadeh, M., Yaghoubi, A. A., Hoorsun, A., Parsay, A., Gholami, A., Zandi, M., Gavagsaz-Ghoachani, R., & Kazem, H. A.",
+    year: 2025,
+    title: "Dust mitigation methods and multi-criteria decision-making cleaning strategies for photovoltaic systems: Advances, challenges, and future directions",
+    source: "Energy Strategy Reviews, 57, Article 101629",
+    doi: "10.1016/j.esr.2024.101629"
+  },
+  {
+    authors: "Shahzad, N., Hussain, N., Umar, S., Azam, M. F., Yousaf, T., & Waqas, A.",
+    year: 2025,
+    title: "Impacts of soiling on solar panel performance and state-of-the-art effective cleaning methods: A recent review",
+    source: "Journal of Cleaner Production, 497, Article 145119",
+    doi: "10.1016/j.jclepro.2025.145119"
   },
   {
     authors: "Skoplaki, E., & Palyvos, J. A.",

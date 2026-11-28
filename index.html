@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar Maintenance Lab | AI-Powered Performance-Based Solar Panel Cleaning</title>
-<meta name="description" content="Research website: an AI-powered, performance-based solar panel cleaning system that detects soiling-related power loss and decides when cleaning is energetically justified.">
+<meta name="author" content="Sandra Ali Abdulhadi Alalmai">
+<meta name="description" content="Research website by Sandra Ali Abdulhadi Alalmai: an AI-powered, performance-based solar panel cleaning system that detects soiling-related power loss and decides when cleaning is energetically justified.">
 <meta name="theme-color" content="#0B1D3A">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
@@ -49,7 +50,12 @@
       <p class="eyebrow">Renewable Energy Research · Photovoltaic Performance &amp; Maintenance</p>
       <h1>AI-Powered Performance-Based Solar Panel Cleaning System</h1>
       <p class="hero-sub">for Detecting Soiling-Related Power Loss and Optimizing Energy Recovery</p>
-      <p class="hero-lead">Dust quietly steals energy from solar panels. Cleaning on a fixed calendar wastes water, energy and labour when panels are still clean, and reacts too late after a dust event. This research asks a simpler question: <em>is cleaning justified right now?</em> We answer it by comparing what a panel <strong>should</strong> produce with what it <strong>does</strong> produce.</p>
+      <p class="hero-ar" lang="ar" dir="rtl">نظام ذكي للكشف عن خسائر الغبار وتحسين كفاءة تنظيف الألواح الشمسية</p>
+      <div class="credit">
+        <div class="credit-main"><span class="credit-l">Researcher &amp; Maker</span><strong>Sandra Ali Abdulhadi Alalmai</strong></div>
+        <div class="credit-meta"><span>Developed under mentor guidance at <b>King Khalid University</b></span><span>Category: <b>Energy</b> · Solar Process, Materials and Design</span></div>
+      </div>
+      <p class="hero-lead"><strong class="gold-q">What if solar panels could decide for themselves when they need cleaning?</strong><br>Dust quietly steals energy from solar panels. Cleaning on a fixed calendar wastes water, energy and labour when panels are still clean, and reacts too late after a dust event. This research asks a simpler question: <em>is cleaning justified right now?</em> We answer it by comparing what a panel <strong>should</strong> produce with what it <strong>does</strong> produce.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#ai-lab">Try the AI Analysis Lab</a>
         <a class="btn btn-ghost" href="#methodology">Read the methodology</a>
@@ -89,18 +95,43 @@
       <div>
         <h2 class="h-sec">Research objectives</h2>
         <ol class="objectives">
-          <li>Measure the electrical performance of a PV module (irradiance, temperature, voltage, current, power) under clean and dusty conditions.</li>
-          <li>Estimate the expected power of a clean panel under comparable environmental conditions.</li>
-          <li>Detect soiling-related power loss by comparing expected and measured power.</li>
-          <li>Decide whether cleaning is justified by weighing recovered energy against the energy consumed by cleaning.</li>
-          <li>Evaluate the accuracy of the expected-power model using the Mean Absolute Percentage Error (MAPE).</li>
+          <li><b>Measure the effect of dust on power output.</b> Test the panel clean and with low, medium and high dust levels to quantify the percentage decrease in electrical power.</li>
+          <li><b>Develop an AI-based detection system.</b> Use irradiance, panel temperature, voltage and current to estimate expected power and identify possible dust-related losses, with a target MAPE of 10 % or less.</li>
+          <li><b>Evaluate cleaning decisions.</b> Compare AI-based decisions with a fixed-interval schedule, aiming to reduce unnecessary cleaning cycles by at least 20 % without increasing avoidable power losses.</li>
+          <li><b>Measure energy recovery after cleaning.</b> Compare power before and after cleaning under similar conditions, aiming to recover at least 80 % of the power lost to controlled dust.</li>
+          <li><b>Evaluate net energy benefit.</b> Compare the energy consumed by the cleaning mechanism with the energy recovered; each cleaning cycle should give a positive net energy gain.</li>
+          <li><b>Assess practical feasibility.</b> Evaluate cost, cleaning consistency and safe operation of a compact, low-cost prototype that does not damage the panel surface.</li>
         </ol>
       </div>
       <aside class="question-box">
         <p class="eyebrow dark">Research question</p>
-        <p class="q">Can a performance-based AI decision system detect soiling-related power loss and recommend cleaning only when the recovered energy exceeds the energy required for cleaning?</p>
+        <p class="q">Can an AI-powered, performance-based solar-panel cleaning system detect dust-related power losses and decide when cleaning is necessary more effectively than a fixed cleaning schedule?</p>
         <p class="eyebrow dark">Hypothesis</p>
-        <p>A performance-based approach recovers comparable or more energy than fixed-schedule cleaning while using fewer cleaning cycles.</p>
+        <p>Using AI to compare actual power output with expected power under similar environmental conditions will help identify dust-related losses and reduce unnecessary cleaning: at least 20 % fewer unnecessary cleaning cycles than a fixed schedule, while recovering at least 80 % of the power lost to controlled dust when cleaning is justified.</p>
+      </aside>
+    </div>
+
+    <h2 class="h-sec spaced">Success criteria</h2>
+    <div class="targets">
+      <div class="target"><span class="t-n">≤ 10 %</span><span class="t-l">MAPE when predicting expected power</span></div>
+      <div class="target"><span class="t-n">≥ 20 %</span><span class="t-l">fewer unnecessary cleaning cycles than a fixed schedule</span></div>
+      <div class="target"><span class="t-n">≥ 80 %</span><span class="t-l">of dust-related power loss recovered when cleaning is triggered</span></div>
+      <div class="target"><span class="t-n">&gt; 0</span><span class="t-l">net energy gain for each cleaning cycle</span></div>
+    </div>
+    <p class="fine">These are the project's predefined targets, not results. Their status is tracked on the <a href="#results">Results</a> page.</p>
+
+    <div class="split">
+      <div>
+        <h2 class="h-sec">Novelty</h2>
+        <p class="body">The novelty of this project is not just using AI to detect dust on solar panels, but using AI to <strong>decide when cleaning is actually necessary</strong> based on power loss and energy recovery. Previous work has measured dust-related power losses, including in Madinah (Benghanem et al., 2018), and has explored machine-learning dust detection (Khadka et al., 2020). This project connects performance monitoring to a practical cleaning decision: compare actual and expected output, evaluate whether cleaning is worthwhile, activate a soft-brush mechanism, and measure the recovered power against the energy consumed.</p>
+        <p class="body">The system does not simply clean panels. It <strong>thinks before it cleans</strong>.</p>
+      </div>
+      <aside class="researcher">
+        <p class="eyebrow dark">About the researcher</p>
+        <h3>Sandra Ali Abdulhadi Alalmai</h3>
+        <p>Sandra became interested in solar-panel soiling during the Saudi Electricity Company Energy Program (SESP), where she worked with, inspected and learned about the cleaning and maintenance of solar panels. Her learning experience with NEOM Academy deepened her interest in renewable energy and sustainable technology.</p>
+        <p>After about a month of research and discussions with professionals in technical, energy and environmental engineering, she developed this prototype under the guidance of her mentor at King Khalid University, with access to an AI system prototyping laboratory.</p>
+        <p class="goal">Long-term goal: continue validating the project and present it at ISEF and ITEX.</p>
       </aside>
     </div>
 
@@ -138,7 +169,7 @@
       <p>Soiling rates depend on weather, season, location and tilt, so no single schedule is right everywhere (Micheli &amp; Muller, 2017). A decision based on measured performance adapts automatically.</p>
 
       <h2>The Saudi Arabian context</h2>
-      <p>Saudi Arabia has some of the highest solar irradiance in the world and is expanding renewable generation under Saudi Vision 2030. The same desert environment brings frequent dust and sand storms, high temperatures and scarce fresh water. In the Eastern Province of Saudi Arabia, Adinoyi and Said (2013) reported power decreases of as much as 50 % for modules left uncleaned for over six months. In such conditions, knowing <em>when</em> to clean is an economic and environmental question, not just a maintenance one.</p>
+      <p>Saudi Arabia has some of the highest solar irradiance in the world and is expanding renewable generation under Saudi Vision 2030. The same desert environment brings frequent dust and sand storms, high temperatures and scarce fresh water. In the Eastern Province of Saudi Arabia, Adinoyi and Said (2013) reported power decreases of as much as 50 % for modules left uncleaned for over six months, and in Madinah, Benghanem et al. (2018) measured output power losses of 28 % over 60 days. In such conditions, knowing <em>when</em> to clean is an economic and environmental question, not just a maintenance one.</p>
     </article>
     <aside class="side-cards">
       <div class="stat-card">
@@ -150,6 +181,11 @@
         <span class="stat-n">up to 50 %</span>
         <span class="stat-l">power decrease reported for modules left uncleaned for over six months in the Eastern Province of Saudi Arabia</span>
         <span class="stat-s">Adinoyi &amp; Said, 2013</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-n">28 %</span>
+        <span class="stat-l">output power loss measured over 60 days in Madinah, Saudi Arabia</span>
+        <span class="stat-s">Benghanem et al., 2018</span>
       </div>
       <div class="note-card">
         <h4>Factors that drive soiling</h4>
@@ -324,6 +360,38 @@
       <p class="fine">Net benefit = energy produced − energy used for cleaning, compared with no cleaning. Highlighted row = highest net energy.</p>
     </div>
 
+    <h2 class="h-part"><span class="tag tag-demo">PRELIMINARY EXAMPLE</span> How recovery is calculated</h2>
+    <div class="banner banner-demo"><span class="tag tag-demo">NOT VERIFIED</span> These are preliminary example figures used to illustrate the calculations. They are <strong>not verified experimental results</strong>; the sample size and number of completed trials have not yet been established.</div>
+    <div class="grid-2 charts-2">
+      <div class="chart-card table-card">
+        <h3>Example: clean → dusty → after cleaning</h3>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Condition</th><th>Power output</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td>Clean panel</td><td class="num">10.0 W</td><td class="num">baseline</td></tr>
+            <tr><td>Dusty panel</td><td class="num">7.0 W</td><td class="num">−30.0 % loss</td></tr>
+            <tr class="best"><td>After cleaning</td><td class="num">9.5 W</td><td class="num">83.3 % recovered</td></tr>
+          </tbody>
+        </table></div>
+        <p class="fine">Loss = (10 − 7) / 10 = 30 %. Recovery = (9.5 − 7) / (10 − 7) = 2.5 / 3 = 83.3 %, which would exceed the 80 % target. One example alone does not show that the prototype meets the target across repeated trials.</p>
+      </div>
+      <div class="chart-card"><h3>Example power at each stage</h3><div class="chart-box short"><canvas id="chPrelim"></canvas></div></div>
+    </div>
+
+    <h2 class="h-part"><span class="tag tag-exp">TARGETS</span> Hypothesis targets and status</h2>
+    <div class="chart-card table-card full">
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Success criterion</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Power-prediction error (MAPE)</td><td class="num">≤ 10 %</td><td><span class="pending">Awaiting experimental data</span></td></tr>
+          <tr><td>Reduction in unnecessary cleaning cycles vs fixed schedule</td><td class="num">≥ 20 %</td><td><span class="pending">Awaiting experimental data</span></td></tr>
+          <tr><td>Recovery of dust-related power loss when cleaning is triggered</td><td class="num">≥ 80 %</td><td><span class="pending">Awaiting experimental data</span></td></tr>
+          <tr><td>Net energy gain per cleaning cycle</td><td class="num">&gt; 0 Wh</td><td><span class="pending">Awaiting experimental data</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="fine">Status changes only when results from the controlled experiments (5 repetitions × 4 dust conditions = 20 trials) are recorded.</p>
+    </div>
+
     <h2 class="h-part"><span class="tag tag-exp">PART B · EXPERIMENTAL</span> Measurements from the experiment</h2>
     <div id="expArea"></div>
   </div>
@@ -337,30 +405,58 @@
   </div></div>
   <div class="wrap section">
 
-    <h2 class="h-sec">7.1 Experimental procedure</h2>
+    <h2 class="h-sec">7.1 Research approach</h2>
+    <p class="body">With guidance from a mentor at King Khalid University, the project combines environmental sensors, electrical measurements, AI-based power prediction and an automated soft-brush cleaning mechanism. Its purpose is to identify possible dust-related power losses, clean the panel only when necessary, and evaluate whether the energy recovered justifies the energy used for cleaning, using the panel's actual performance instead of a fixed schedule.</p>
+
+    <div class="grid-2 mb">
+      <div class="card">
+        <h3>Materials &amp; instruments</h3>
+        <ul class="ticks">
+          <li>Photovoltaic solar panel</li>
+          <li>Voltage and current sensors</li>
+          <li>Solar irradiance sensor</li>
+          <li>Panel-temperature sensor</li>
+          <li>Microcontroller (ESP32)</li>
+          <li>AI / machine-learning software</li>
+          <li>Motorized soft-brush cleaning mechanism</li>
+          <li>Digital scale and measuring equipment to control dust application</li>
+          <li>Computer / spreadsheet to record and analyze measurements</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Experimental variables</h3>
+        <p class="var"><span class="tag tag-sim">INDEPENDENT</span> Dust level on the panel (clean, low, medium, high) and cleaning method (AI-based decisions vs a fixed cleaning schedule).</p>
+        <p class="var"><span class="tag tag-demo">DEPENDENT</span> Electrical power output, percentage power loss, AI prediction error, power recovered after cleaning, unnecessary cleaning frequency and net energy gain.</p>
+        <p class="var"><span class="tag tag-exp">CONTROLLED</span> The panel, panel angle, dust type, sensor positions, measurement equipment and cleaning mechanism. Irradiance and panel temperature are recorded to account for environmental changes.</p>
+      </div>
+    </div>
+
+    <h2 class="h-sec">7.2 Experimental procedure</h2>
     <ol class="timeline">
-      <li><b>Setup.</b> Mount the PV module at a fixed tilt and orientation, facing south, with an irradiance sensor (pyranometer or calibrated reference cell) in the same plane, and a temperature sensor fixed to the back of the module.</li>
-      <li><b>Instrumentation.</b> Connect voltage and current sensors between the module and an electrical load, and log all readings with a microcontroller or data logger at a fixed interval.</li>
-      <li><b>Clean baseline.</b> Clean the module and record readings across a range of sunlight and temperature conditions. These clean-panel readings form the reference dataset for estimating expected power.</li>
-      <li><b>Soiling period.</b> Leave the module uncleaned (natural dust), or apply measured amounts of dust for controlled low, medium and high scenarios, and keep logging.</li>
-      <li><b>Analysis.</b> For each reading, estimate the expected clean-panel power, calculate the soiling loss, and apply the cleaning decision rule.</li>
-      <li><b>Cleaning &amp; recovery.</b> Clean the module, record power immediately after, and measure the energy recovered and the energy consumed by cleaning.</li>
-      <li><b>Evaluation.</b> Evaluate the expected-power model with MAPE on clean readings that were not used to build it, and compare strategies by net energy benefit.</li>
+      <li><b>Establish the clean-panel baseline.</b> Clean the panel and record voltage, current, irradiance and temperature. Calculate electrical power with P = V × I.</li>
+      <li><b>Apply controlled dust levels.</b> Apply measured quantities of dust (digital scale) to the same panel area, and document the clean, low, medium and high dust conditions.</li>
+      <li><b>Measure the effect of dust.</b> Compare measured power with expected power under comparable environmental conditions and calculate the percentage power loss (Eq. 4).</li>
+      <li><b>Evaluate the AI system.</b> The model uses irradiance, panel temperature, voltage and current to estimate expected power and identify possible dust-related losses. Its predictions are compared with measured output to evaluate accuracy (MAPE, Eq. 8).</li>
+      <li><b>Test the cleaning mechanism.</b> When the estimated loss meets the predefined cleaning threshold, the system evaluates whether cleaning is worthwhile and activates the soft-brush mechanism.</li>
+      <li><b>Compare power before and after cleaning.</b> Measure output after cleaning under similar conditions and calculate the recovered power (Eq. 5).</li>
+      <li><b>Evaluate energy consumption.</b> Compare the energy consumed by the motor and control system with the additional energy generated after cleaning over a defined observation period, to determine the net energy benefit (Eq. 7).</li>
+      <li><b>Repeat and refine.</b> Five repetitions for each dust condition give 20 condition-level trials. Compare results to find inconsistencies and refine the AI threshold or cleaning mechanism.</li>
     </ol>
 
-    <h2 class="h-sec">7.2 Scientific equations</h2>
+    <h2 class="h-sec">7.3 Scientific equations</h2>
     <div class="eq-grid">
       <div class="eq"><span class="eq-n">Eq. 1</span><h4>Panel (cell) temperature</h4><p class="math">T<sub>c</sub> = T<sub>a</sub> + <span class="frac"><span>NOCT − 20</span><span>800</span></span> · G</p><p class="eq-d">T<sub>a</sub> ambient temperature (°C), G irradiance (W/m²), NOCT nominal operating cell temperature from the datasheet.</p></div>
       <div class="eq"><span class="eq-n">Eq. 2</span><h4>Expected clean-panel power</h4><p class="math">P<sub>exp</sub> = P<sub>STC</sub> · <span class="frac"><span>G</span><span>1000</span></span> · [1 + γ (T<sub>c</sub> − 25)]</p><p class="eq-d">P<sub>STC</sub> rated power at Standard Test Conditions, γ power temperature coefficient (≈ −0.4 %/°C for crystalline silicon).</p></div>
       <div class="eq"><span class="eq-n">Eq. 3</span><h4>Measured electrical power</h4><p class="math">P<sub>meas</sub> = V · I</p><p class="eq-d">V measured voltage (V), I measured current (A).</p></div>
-      <div class="eq"><span class="eq-n">Eq. 4</span><h4>Soiling ratio &amp; soiling loss</h4><p class="math">SR = <span class="frac"><span>P<sub>meas</sub></span><span>P<sub>exp</sub></span></span> &nbsp;&nbsp; L<sub>s</sub> = (1 − SR) × 100 %</p><p class="eq-d">SR = 1 for a clean panel; an SR of 0.90 means 10 % of the expected power is lost.</p></div>
-      <div class="eq"><span class="eq-n">Eq. 5</span><h4>Energy lost &amp; recovered</h4><p class="math">E<sub>lost</sub> = P<sub>STC</sub> · H<sub>psh</sub> · L<sub>s</sub> &nbsp;&nbsp; E<sub>rec</sub> = E<sub>lost</sub> · η<sub>clean</sub> · N<sub>days</sub></p><p class="eq-d">H<sub>psh</sub> peak sun hours per day, η<sub>clean</sub> share of the loss removed by cleaning, N<sub>days</sub> decision horizon.</p></div>
-      <div class="eq gold"><span class="eq-n">Eq. 6</span><h4>Net energy benefit &amp; decision rule</h4><p class="math">E<sub>net</sub> = E<sub>rec</sub> − E<sub>clean</sub></p><p class="eq-d">Clean only if L<sub>s</sub> ≥ detection threshold <strong>and</strong> E<sub>net</sub> &gt; 0. E<sub>clean</sub> is the energy one cleaning cycle consumes.</p></div>
-      <div class="eq"><span class="eq-n">Eq. 7</span><h4>Mean Absolute Percentage Error</h4><p class="math">MAPE = <span class="frac"><span>100 %</span><span>n</span></span> Σ <span class="abs">| <span class="frac"><span>A<sub>t</sub> − F<sub>t</sub></span><span>A<sub>t</sub></span></span> |</span></p><p class="eq-d">A<sub>t</sub> actual measured power, F<sub>t</sub> model-estimated power, n number of readings (Hyndman &amp; Koehler, 2006).</p></div>
+      <div class="eq"><span class="eq-n">Eq. 4</span><h4>Power loss (soiling loss)</h4><p class="math">L<sub>s</sub> = <span class="frac"><span>P<sub>expected</sub> − P<sub>dusty</sub></span><span>P<sub>expected</sub></span></span> × 100 %</p><p class="eq-d">Equivalent to (1 − SR) × 100 %, where the soiling ratio SR = P<sub>dusty</sub> / P<sub>expected</sub>. SR = 1 for a clean panel.</p></div>
+      <div class="eq"><span class="eq-n">Eq. 5</span><h4>Power recovery after cleaning</h4><p class="math">Recovery = <span class="frac"><span>P<sub>after</sub> − P<sub>dusty</sub></span><span>P<sub>clean</sub> − P<sub>dusty</sub></span></span> × 100 %</p><p class="eq-d">Share of the dust-related loss that cleaning restores. Target: at least 80 %.</p></div>
+      <div class="eq"><span class="eq-n">Eq. 6</span><h4>Energy lost &amp; recovered</h4><p class="math">E<sub>lost</sub> = P<sub>STC</sub> · H<sub>psh</sub> · L<sub>s</sub> &nbsp;&nbsp; E<sub>rec</sub> = E<sub>lost</sub> · η<sub>clean</sub> · N<sub>days</sub></p><p class="eq-d">H<sub>psh</sub> peak sun hours per day, η<sub>clean</sub> share of the loss removed by cleaning, N<sub>days</sub> decision horizon.</p></div>
+      <div class="eq gold"><span class="eq-n">Eq. 7</span><h4>Net energy benefit &amp; decision rule</h4><p class="math">E<sub>net</sub> = E<sub>rec</sub> − E<sub>clean</sub></p><p class="eq-d">Clean only if L<sub>s</sub> ≥ detection threshold <strong>and</strong> E<sub>net</sub> &gt; 0. E<sub>clean</sub> is the energy one cleaning cycle consumes.</p></div>
+      <div class="eq"><span class="eq-n">Eq. 8</span><h4>Mean Absolute Percentage Error</h4><p class="math">MAPE = <span class="frac"><span>100 %</span><span>n</span></span> Σ <span class="abs">| <span class="frac"><span>A<sub>t</sub> − F<sub>t</sub></span><span>A<sub>t</sub></span></span> |</span></p><p class="eq-d">A<sub>t</sub> actual measured power, F<sub>t</sub> model-estimated power, n number of readings (Hyndman &amp; Koehler, 2006). Target: 10 % or less.</p></div>
       <div class="eq"><span class="eq-n">Model</span><h4>Expected power under comparable conditions</h4><p class="math">F = <span class="frac"><span>1</span><span>k</span></span> Σ<sub>j ∈ kNN</sub> P<sub>j</sub> · <span class="frac"><span>G</span><span>G<sub>j</sub></span></span></p><p class="eq-d">Average of the k most similar clean-panel readings (by irradiance and temperature), scaled to the current irradiance. Used in the AI Lab demonstration with k = 5.</p></div>
     </div>
 
-    <h2 class="h-sec">7.3 Data collection</h2>
+    <h2 class="h-sec">7.4 Data collection</h2>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>Variable</th><th>Symbol</th><th>Unit</th><th>Instrument</th><th>Purpose</th></tr></thead>
       <tbody>
@@ -369,12 +465,13 @@
         <tr><td>Ambient temperature</td><td class="mono">T<sub>a</sub></td><td>°C</td><td>Shaded air temperature sensor</td><td>Context; estimating panel temperature</td></tr>
         <tr><td>Voltage</td><td class="mono">V</td><td>V</td><td>Voltage sensor / divider</td><td>Measured power</td></tr>
         <tr><td>Current</td><td class="mono">I</td><td>A</td><td>Current sensor (shunt or Hall-effect)</td><td>Measured power</td></tr>
-        <tr><td>Cleaning energy</td><td class="mono">E<sub>clean</sub></td><td>Wh</td><td>Energy meter on the cleaning device</td><td>Net energy benefit</td></tr>
+        <tr><td>Cleaning energy</td><td class="mono">E<sub>clean</sub></td><td>Wh</td><td>Motor &amp; controller current × voltage × run time</td><td>Net energy benefit</td></tr>
+        <tr><td>Dust mass</td><td class="mono">m<sub>d</sub></td><td>g</td><td>Digital scale</td><td>Controlled low / medium / high dust levels</td></tr>
       </tbody>
     </table></div>
-    <p class="muted">Readings are logged at a fixed interval, time-stamped, and kept with the panel condition (clean / dusty, days since cleaning). Readings at very low irradiance are excluded from the analysis because small measurement errors become large percentage errors there. Monitoring practice follows the principles of IEC 61724-1.</p>
+    <p class="muted">Readings are taken by the ESP32 microcontroller, logged at a fixed interval, time-stamped, and kept with the panel condition (clean / dusty, days since cleaning). Readings at very low irradiance are excluded from the analysis because small measurement errors become large percentage errors there. Monitoring practice follows the principles of IEC 61724-1.</p>
 
-    <h2 class="h-sec">7.4 Model evaluation using MAPE</h2>
+    <h2 class="h-sec">7.5 Model evaluation using MAPE</h2>
     <div class="grid-2">
       <div class="prose">
         <p>The expected-power model is only useful if it predicts clean-panel power accurately. If the model's normal error is 4 %, a measured shortfall of 3 % cannot be called soiling. MAPE expresses the average size of the model's error as a percentage of actual power, which makes it easy to compare with the soiling losses being detected.</p>
@@ -391,15 +488,25 @@
       </div>
     </div>
 
-    <h2 class="h-sec">7.5 Limitations</h2>
+    <h2 class="h-sec">7.6 Limitations</h2>
     <ul class="limits">
       <li><b>Scale.</b> A single small module and a short measurement period may not represent large solar farms or all seasons.</li>
       <li><b>Sensor accuracy.</b> Low-cost irradiance, temperature, voltage and current sensors carry measurement error that limits the smallest detectable loss.</li>
       <li><b>Other causes of power loss.</b> Shading, partial cloud, module degradation, wiring faults or a mismatched load can look like soiling. Readings must be taken under stable clear-sky conditions.</li>
       <li><b>Simplified temperature model.</b> The NOCT model ignores wind speed and mounting, so it can misestimate panel temperature.</li>
       <li><b>Cleaning energy and water.</b> The decision rule counts the energy used by cleaning. Water use, labour, cost and glass wear are not included in the energy balance.</li>
+      <li><b>Small preliminary sample.</b> The available example contains only three power measurements and does not establish repeatability; repeated trials at every dust level are required.</li>
       <li><b>Model data.</b> The expected-power model is only as good as its clean reference data. Conditions outside the reference range are less reliable.</li>
     </ul>
+
+    <h2 class="h-sec spaced">7.7 Project status &amp; timeline</h2>
+    <p class="body">Initial research and planning are complete: the problem was identified, existing cleaning methods and the use of AI were reviewed, the system concept and objectives were defined, and prototype development began with mentor guidance at King Khalid University.</p>
+    <div class="plan">
+      <div class="phase"><span class="ph-d">24 Oct – 15 Nov 2026</span><b>Prototype refinement</b><p>Refine the prototype, verify sensor readings and prepare the experimental setup (subject to laboratory availability).</p></div>
+      <div class="phase"><span class="ph-d">16 Nov – 10 Dec 2026</span><b>Controlled experiments</b><p>Clean and dusty panels: irradiance, temperature, voltage, current and power before and after cleaning.</p></div>
+      <div class="phase"><span class="ph-d">11 Dec 2026 – 5 Jan 2027</span><b>Analysis</b><p>Analyze actual measurements, compare cleaning strategies, and evaluate recovered vs consumed energy.</p></div>
+      <div class="phase"><span class="ph-d">6 – 24 Jan 2027</span><b>Final report</b><p>Improve the prototype, prepare charts, document limitations, and finalize the report and presentation.</p></div>
+    </div>
   </div>
 </section>
 
@@ -418,7 +525,7 @@
 
 <footer class="footer">
   <div class="wrap footer-in">
-    <div><strong>SOLAR MAINTENANCE LAB</strong><br><span>AI-Powered Performance-Based Solar Panel Cleaning System for Detecting Soiling-Related Power Loss and Optimizing Energy Recovery</span></div>
+    <div><strong>SOLAR MAINTENANCE LAB</strong><br><span>AI-Powered Performance-Based Solar Panel Cleaning System for Detecting Soiling-Related Power Loss and Optimizing Energy Recovery</span><br><span class="f-credit">Researcher &amp; Maker: <b>Sandra Ali Abdulhadi Alalmai</b> · Mentor guidance: King Khalid University</span></div>
     <div class="legend">
       <span><span class="tag tag-sim">SIMULATED</span> generated by model equations</span>
       <span><span class="tag tag-demo">DEMONSTRATION</span> illustrates the method</span>

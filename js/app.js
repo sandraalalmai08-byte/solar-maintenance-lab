@@ -255,6 +255,11 @@
     }
     ["rEnv", "rSched", "rStorm"].forEach(id => $(id).addEventListener("change", run));
     run();
+    chart("chPrelim", {
+      type: "bar",
+      data: { labels: ["Clean panel", "Dusty panel", "After cleaning"], datasets: [{ label: "Power (W) — preliminary example", data: [10, 7, 9.5], backgroundColor: [C.navy5, C.red, C.gold6], borderRadius: 8, maxBarThickness: 70 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + " W (example, not verified)" } } }, scales: { y: axis("Power (W)", { beginAtZero: true, max: 12 }), x: axis("", { grid: { display: false } }) } }
+    });
     renderExperimental();
   };
 
@@ -302,7 +307,7 @@
 
   /* ================= 8. REFERENCES ================= */
   inits.references = function () {
-    $("refList").innerHTML = SML.REFERENCES.map(r => {
+    $("refList").innerHTML = [...SML.REFERENCES].sort((a, b) => a.authors.localeCompare(b.authors)).map(r => {
       const link = r.doi ? `https://doi.org/${r.doi}` : r.url || "";
       return `<li>${r.authors} (${r.year}). ${r.doi ? r.title + ". <i>" + r.source + "</i>." : "<i>" + r.title + "</i>. " + r.source + "."} ${link ? `<a href="${link}" target="_blank" rel="noopener">${link}</a>` : ""}</li>`;
     }).join("");
