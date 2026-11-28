@@ -1,0 +1,315 @@
+/* =====================================================================
+   SOLAR MAINTENANCE LAB — PAGE LOGIC
+   Navigation, interactive controls and charts. Numbers come from
+   js/data.js and equations from js/model.js.
+   ===================================================================== */
+(function () {
+  const M = SML.model;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d = 1) => (isFinite(n) ? Number(n).toFixed(d) : "–");
+  const C = { navy: "#0B1D3A", navy5: "#2A4470", gold: "#E8B931", gold6: "#C9971A", blue: "#2E7DD7", green: "#1F8A5B", red: "#C2412D", amber: "#D98A1E", grid: "#E6EBF3", muted: "#5A6A85" };
+
+  /* ---------- Chart defaults ---------- */
+  Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = C.muted;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.boxWidth = 8;
+  Chart.defaults.plugins.tooltip.backgroundColor = C.navy;
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.titleFont = { weight: "600" };
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.animation.duration = 400;
+  const axis = (title, extra = {}) => Object.assign({ grid: { color: C.grid }, border: { display: false }, title: { display: !!title, text: title, color: C.muted, font: { size: 11, weight: "600" } } }, extra);
+  const charts = {};
+  function chart(id, cfg) {
+    if (charts[id]) { charts[id].data = cfg.data; if (cfg.options) charts[id].options = cfg.options; charts[id].update(); return charts[id]; }
+    charts[id] = new Chart($(id), cfg);
+    return charts[id];
+  }
+
+  /* ---------- Router: one page visible at a time ---------- */
+  const pages = [...document.querySelectorAll(".page")];
+  const navLinks = [...document.querySelectorAll(".nav a")];
+  const inits = {};
+  const booted = {};
+  function show() {
+    const id = (location.hash || "#home").slice(1);
+    const target = pages.find(p => p.id === id) ? id : "home";
+    pages.forEach(p => p.classList.toggle("show", p.id === target));
+    navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + target));
+    document.querySelector(".nav").classList.remove("open");
+    document.querySelector(".nav-toggle").setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
+    if (inits[target] && !booted[target]) { booted[target] = true; inits[target](); }
+    if (target !== "dashboard") stopPlay();
+  }
+  window.addEventListener("hashchange", show);
+  document.querySelector(".nav-toggle").addEventListener("click", function () {
+    const nav = document.querySelector(".nav");
+    const open = nav.classList.toggle("open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  /* ================= 3. DASHBOARD ================= */
+  let playTimer = null;
+  function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; $("dashPlay").textContent = "▶ Play day"; } }
+  inits.dashboard = function () {
+    $("panelName").textContent = SML.PANEL.name;
+    $("panelRated").textContent = SML.PANEL.ratedPower;
+    const sel = $("dashScenario");
+    SML.SCENARIOS.forEach(s => sel.add(new Option(`${s.label} (${s.soiling} % soiling, assumed)`, s.id)));
+    sel.value = "medium";
+
+    function profile() {
+      const sc = SML.SCENARIOS.find(s => s.id === sel.value);
+      const hours = [];
+      for (let h = 5; h <= 19.001; h += 0.25) hours.push(M.dayProfile(h, { soiling: sc.soiling }));
+      return hours;
+    }
+    function drawCharts() {
+      const prof = profile();
+      const labels = prof.map(p => hhmm(p.hour));
+      chart("chDashEnv", {
+        type: "line",
+        data: { labels, datasets: [
+          { label: "Irradiance (W/m²)", data: prof.map(p => p.g), borderColor: C.gold6, backgroundColor: "rgba(232,185,49,.18)", fill: true, tension: .35, pointRadius: 0, yAxisID: "y" },
+          { label: "Panel temperature (°C)", data: prof.map(p => p.t), borderColor: C.red, borderDash: [5, 4], tension: .35, pointRadius: 0, yAxisID: "y1" }
+        ] },
+        options: { interaction: { mode: "index", intersect: false }, scales: { x: axis("Time", { ticks: { maxTicksLimit: 8 } }), y: axis("W/m²", { beginAtZero: true }), y1: axis("°C", { position: "right", grid: { display: false } }) },
+          plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } } }
+      });
+      chart("chDashPow", {
+        type: "line",
+        data: { labels, datasets: [
+          { label: "Expected clean power (W)", data: prof.map(p => p.expected), borderColor: C.navy5, borderDash: [6, 4], tension: .35, pointRadius: 0 },
+          { label: "Measured power V × I (W)", data: prof.map(p => p.p), borderColor: C.gold6, backgroundColor: "rgba(232,185,49,.15)", fill: true, tension: .35, pointRadius: 0 }
+        ] },
+        options: { interaction: { mode: "index", intersect: false }, scales: { x: axis("Time", { ticks: { maxTicksLimit: 8 } }), y: axis("Power (W)", { beginAtZero: true }) },
+          plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } } }
+      });
+    }
+    function readout() {
+      const h = parseFloat($("dashHour").value);
+      const sc = SML.SCENARIOS.find(s => s.id === sel.value);
+      const r = M.dayProfile(h, { soiling: sc.soiling });
+      $("dashHourOut").textContent = hhmm(h);
+      const set = (id, bar, v, d, max) => { $(id).textContent = fmt(v, d); $(bar).style.width = Math.min(100, (v / max) * 100) + "%"; };
+      set("rG", "bG", r.g, 0, 1200); set("rT", "bT", r.t, 1, 80); set("rV", "bV", r.v, 2, SML.PANEL.vmp * 1.2);
+      set("rI", "bI", r.i, 2, SML.PANEL.imp * 1.2); set("rP", "bP", r.p, 1, SML.PANEL.ratedPower * 1.1);
+      ["chDashEnv", "chDashPow"].forEach(id => { const c = charts[id]; if (!c) return; c.$cursor = Math.round((h - 5) * 4); c.update("none"); });
+    }
+    sel.addEventListener("change", () => { drawCharts(); readout(); });
+    $("dashHour").addEventListener("input", readout);
+    $("dashPlay").addEventListener("click", () => {
+      if (playTimer) return stopPlay();
+      $("dashPlay").textContent = "❚❚ Pause";
+      playTimer = setInterval(() => {
+        const el = $("dashHour"); let h = parseFloat(el.value) + 0.25; if (h > 19) h = 5;
+        el.value = h; readout();
+      }, 160);
+    });
+    drawCharts(); readout();
+  };
+  /* vertical "now" line on dashboard charts */
+  Chart.register({ id: "cursor", afterDatasetsDraw(c) {
+    if (c.$cursor == null) return;
+    const x = c.scales.x.getPixelForValue(c.$cursor), { top, bottom } = c.chartArea, ctx = c.ctx;
+    ctx.save(); ctx.strokeStyle = C.navy; ctx.globalAlpha = .55; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore();
+  } });
+
+  /* ================= 4. AI LAB ================= */
+  inits["ai-lab"] = function () {
+    const D = SML.DECISION;
+    $("labThr").value = D.detectionThreshold; $("labCE").value = D.cleaningEnergy; $("labH").value = D.horizonDays; $("labPSH").value = D.peakSunHours;
+    // Presets build a reading from the physics model + an ASSUMED soiling level
+    const presets = [
+      { label: "Clean panel", g: 950, amb: 30, s: 1 },
+      { label: "Light dust", g: 900, amb: 32, s: 4 },
+      { label: "Dusty week", g: 1000, amb: 38, s: 12 },
+      { label: "After dust storm", g: 980, amb: 40, s: 28 },
+      { label: "Hazy morning", g: 420, amb: 26, s: 6 }
+    ];
+    const box = $("labPresets");
+    presets.forEach(p => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = p.label;
+      b.addEventListener("click", () => {
+        const t = M.cellTemp(p.amb, p.g), v = M.voltage(p.g, t), exp = M.physicsPower(p.g, t) * (1 - p.s / 100);
+        $("labG").value = Math.round(p.g); $("labT").value = t.toFixed(1); $("labV").value = v.toFixed(2); $("labI").value = (exp / v).toFixed(2);
+        [...box.children].forEach(x => x.classList.toggle("on", x === b)); run();
+      });
+      box.appendChild(b);
+    });
+    function run() {
+      const g = +$("labG").value, t = +$("labT").value, v = +$("labV").value, i = +$("labI").value;
+      const settings = { detectionThreshold: +$("labThr").value, cleaningEnergy: +$("labCE").value, horizonDays: +$("labH").value, peakSunHours: +$("labPSH").value };
+      const knn = M.expectedPowerKNN(g, t);
+      const expected = knn.value, measured = M.power(v, i);
+      const dec = M.decide({ expected, measured, settings });
+      $("oExp").textContent = fmt(expected); $("oMeas").textContent = fmt(measured);
+      $("oLoss").textContent = fmt(dec.loss); $("oNet").textContent = (dec.net > 0 ? "+" : "") + fmt(dec.net);
+      $("oVerdict").className = "verdict " + dec.level; $("oVerdictText").textContent = dec.verdict;
+      const notes = measured > expected * 1.03 ? [`Measured power is higher than expected. Check the sensor readings (irradiance may be under-reported), because a clean panel should not beat the clean-panel estimate by this much.`] : [];
+      $("oSteps").innerHTML = dec.steps.concat(notes).map(s => `<li>${s}</li>`).join("");
+      chart("chLabBar", {
+        type: "bar",
+        data: { labels: ["Expected (clean)", "Measured"], datasets: [{ data: [expected, measured], backgroundColor: [C.navy5, dec.level === "clean" ? C.red : dec.level === "watch" ? C.amber : C.green], borderRadius: 8, maxBarThickness: 70 }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) + " W" } } }, scales: { y: axis("Power (W)", { beginAtZero: true }), x: axis("", { grid: { display: false } }) } }
+      });
+      chart("chLabNN", {
+        type: "scatter",
+        data: { datasets: [
+          { label: "Comparable clean readings (simulated)", data: knn.neighbours.map(n => ({ x: n.g, y: n.p })), backgroundColor: C.blue, pointRadius: 6 },
+          { label: "Expected", data: [{ x: g, y: expected }], backgroundColor: C.navy, pointStyle: "rectRot", pointRadius: 9 },
+          { label: "Measured", data: [{ x: g, y: measured }], backgroundColor: C.gold, borderColor: C.gold6, pointStyle: "triangle", pointRadius: 10 }
+        ] },
+        options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw.x, 0)} W/m², ${fmt(c.raw.y)} W` } } }, scales: { x: axis("Irradiance (W/m²)"), y: axis("Power (W)") } }
+      });
+      $("oNNnote").textContent = `The 5 simulated clean-panel readings closest to ${fmt(g, 0)} W/m² and ${fmt(t)} °C.`;
+    }
+    $("labForm").addEventListener("input", () => { [...box.children].forEach(x => x.classList.remove("on")); run(); });
+    box.children[2].click();
+  };
+
+  /* ================= 5. SIMULATOR ================= */
+  inits.simulator = function () {
+    let current = SML.SCENARIOS[0];
+    const tabs = $("simTabs");
+    SML.SCENARIOS.forEach(s => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.style.setProperty("--c", s.color);
+      b.innerHTML = `<b>${s.label}</b><span>${s.soiling} % soiling (assumed)</span>`;
+      b.addEventListener("click", () => { current = s; $("sS").value = s.soiling; mark(); run(); });
+      tabs.appendChild(b);
+    });
+    function mark() { [...tabs.children].forEach((b, k) => { const on = SML.SCENARIOS[k] === current && +$("sS").value === current.soiling; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); }); }
+    $("sR").value = SML.PANEL.ratedPower; $("sC").value = SML.DECISION.cleaningEnergy; $("sH").value = SML.DECISION.horizonDays;
+    function run() {
+      const g = +$("sG").value, a = +$("sA").value, s = +$("sS").value, rated = +$("sR").value, ce = +$("sC").value, hz = +$("sH").value;
+      $("sGo").textContent = g + " W/m²"; $("sAo").textContent = a + " °C"; $("sSo").textContent = s + " %";
+      $("sRo").textContent = rated + " W"; $("sCo").textContent = ce + " Wh"; $("sHo").textContent = hz + (hz === 1 ? " day" : " days");
+      const saved = SML.PANEL.ratedPower; SML.PANEL.ratedPower = rated; // temporary: simulate a different panel size
+      const t = M.cellTemp(a, g), exp = M.physicsPower(g, t), meas = exp * (1 - s / 100);
+      const dec = M.decide({ expected: exp, measured: meas, settings: { cleaningEnergy: ce, horizonDays: hz } });
+      const all = SML.SCENARIOS.map(sc => ({ sc, m: exp * (1 - sc.soiling / 100) }));
+      SML.PANEL.ratedPower = saved;
+      $("kT").textContent = fmt(t) + " °C"; $("kE").textContent = fmt(exp) + " W"; $("kM").textContent = fmt(meas) + " W";
+      $("kL").textContent = fmt(exp - meas) + " W"; $("kD").textContent = fmt(dec.lostPerDay) + " Wh";
+      $("kN").textContent = (dec.net > 0 ? "+" : "") + fmt(dec.net) + " Wh";
+      $("sVerdict").className = "verdict " + dec.level; $("sVerdictText").textContent = dec.verdict;
+      chart("chSim", {
+        type: "bar",
+        data: { labels: all.map(x => x.sc.label), datasets: [
+          { label: "Measured power (W)", data: all.map(x => x.m), backgroundColor: all.map(x => x.sc.color), borderRadius: 8, maxBarThickness: 64 },
+          { label: "Expected clean power (W)", data: all.map(() => exp), type: "line", borderColor: C.navy, borderDash: [6, 4], pointRadius: 0, fill: false }
+        ] },
+        options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } }, scales: { y: axis("Power (W)", { beginAtZero: true }), x: axis("", { grid: { display: false } }) } }
+      });
+      mark();
+    }
+    document.querySelector(".sim-in").addEventListener("input", run);
+    tabs.children[0].click();
+  };
+
+  /* ================= 6. RESULTS ================= */
+  inits.results = function () {
+    const colors = { none: C.red, fixed: C.blue, smart: C.gold6 };
+    function run() {
+      const res = M.simulateStrategies({ days: 30, dailyRate: +$("rEnv").value, schedule: +$("rSched").value, storm: $("rStorm").checked });
+      const labels = res[0].series.map(s => "Day " + s.day);
+      chart("chResDaily", {
+        type: "line",
+        data: { labels, datasets: res.map(r => ({ label: r.label, data: r.series.map(s => s.energy), borderColor: colors[r.id], backgroundColor: colors[r.id], tension: .15, borderWidth: r.id === "smart" ? 3 : 2,
+          pointRadius: r.series.map(s => s.cleaned ? 5 : 0), pointStyle: "circle" })) },
+        options: { interaction: { mode: "index", intersect: false }, scales: { x: axis("", { ticks: { maxTicksLimit: 10 } }), y: axis("Energy (Wh/day)") },
+          plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw, 0)} Wh${res[c.datasetIndex].series[c.dataIndex].cleaned ? " (cleaned)" : ""}` } } } }
+      });
+      chart("chResSoil", {
+        type: "line",
+        data: { labels, datasets: res.map(r => ({ label: r.label, data: r.series.map(s => s.soiling), borderColor: colors[r.id], backgroundColor: colors[r.id] + "22", fill: r.id === "none", tension: .15, pointRadius: 0, borderWidth: r.id === "smart" ? 3 : 2, stepped: false })) },
+        options: { interaction: { mode: "index", intersect: false }, scales: { x: axis("", { ticks: { maxTicksLimit: 10 } }), y: axis("Soiling loss (%)", { beginAtZero: true }) },
+          plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)} %` } } } }
+      });
+      const base = res.find(r => r.id === "none");
+      chart("chResNet", {
+        type: "bar",
+        data: { labels: res.map(r => r.label.replace(" (this research)", "")), datasets: [
+          { label: "Energy used for cleaning (Wh)", data: res.map(r => r.used), backgroundColor: C.navy5, borderRadius: 6 },
+          { label: "Net benefit vs no cleaning (Wh)", data: res.map(r => r.net - base.net), backgroundColor: res.map(r => colors[r.id]), borderRadius: 6 }
+        ] },
+        options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw, 0)}` } } }, scales: { y: axis("Energy (Wh)"), x: axis("", { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback(v) { const l = this.getLabelForValue(v); return l.length > 18 ? l.split(" (") : l; } } }) } }
+      });
+      const best = res.reduce((a, b) => (b.net > a.net ? b : a));
+      $("resTable").innerHTML = `<thead><tr><th>Strategy</th><th>Cleanings</th><th>Produced</th><th>Lost to dust</th><th>Cleaning energy</th><th>Net vs none</th></tr></thead><tbody>` +
+        res.map(r => `<tr class="${r === best ? "best" : ""}"><td><span class="sw" style="background:${colors[r.id]}"></span>${r.label}</td><td class="num">${r.cleanings}</td><td class="num">${fmt(r.produced / 1000, 2)} kWh</td><td class="num">${fmt(r.lost / 1000, 2)} kWh</td><td class="num">${fmt(r.used, 0)} Wh</td><td class="num">${r.id === "none" ? "–" : (r.net - base.net >= 0 ? "+" : "") + fmt(r.net - base.net, 0) + " Wh"}</td></tr>`).join("") + "</tbody>";
+      const fx = res.find(r => r.id === "fixed"), sm = res.find(r => r.id === "smart");
+      const dNet = sm.net - fx.net, dClean = fx.cleanings - sm.cleanings;
+      const f = [
+        `Without cleaning, dust removes <b>${fmt(base.lost / 1000, 2)} kWh</b> (${fmt(base.lost / (base.produced + base.lost) * 100)} %) of the panel's potential output over 30 days.`,
+        `The fixed schedule cleans <b>${fx.cleanings}</b> times; the performance-based rule cleans <b>${sm.cleanings}</b> times${dClean > 0 ? `, saving ${dClean} cleaning cycle${dClean > 1 ? "s" : ""}` : dClean < 0 ? `, reacting with ${-dClean} extra cleaning${dClean < -1 ? "s" : ""} where dust built up faster` : ""}.`,
+        Math.abs(dNet) < 1 ? `Both cleaning strategies end with practically the same net energy.` :
+          `The performance-based rule ends with <b>${dNet > 0 ? "+" : ""}${fmt(dNet, 0)} Wh</b> net energy compared with the fixed schedule${dNet > 0 ? "." : ", so in this setting the fixed schedule happens to fit the dust rate well."}`,
+        `Try other dust environments, schedules and a dust storm: the performance-based rule adapts its cleaning to the measured loss, while the fixed schedule does not.`
+      ];
+      $("resFindings").innerHTML = f.map(x => `<li>${x}</li>`).join("");
+    }
+    ["rEnv", "rSched", "rStorm"].forEach(id => $(id).addEventListener("change", run));
+    run();
+    renderExperimental();
+  };
+
+  function renderExperimental() {
+    const rows = (SML.EXPERIMENTAL || []).filter(r => r && isFinite(r.voltage) && isFinite(r.current));
+    const area = $("expArea");
+    if (!rows.length) {
+      area.innerHTML = `<div class="empty"><h3>No experimental measurements have been entered yet</h3>
+        <p>This area is reserved for real readings from the experiment. Nothing here is simulated, and it stays empty until real data is added.</p>
+        <p>To add readings, open <code>js/data.js</code> and fill in the <code>SML.EXPERIMENTAL</code> list. The table, the soiling loss and the model error (MAPE) are then calculated automatically.</p></div>`;
+      return;
+    }
+    const calc = rows.map(r => {
+      const p = M.power(r.voltage, r.current), e = M.physicsPower(r.irradiance, r.temperature);
+      return Object.assign({}, r, { p, e, loss: M.soilingLoss(p, e) });
+    });
+    const clean = calc.filter(r => /clean/i.test(r.condition || ""));
+    const mapeClean = clean.length ? M.mape(clean.map(r => r.p), clean.map(r => r.e)) : NaN;
+    area.innerHTML = `<div class="chart-card table-card"><h3>Recorded measurements (${calc.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Time</th><th>Condition</th><th>G (W/m²)</th><th>T (°C)</th><th>V</th><th>I (A)</th><th>P = V×I (W)</th><th>Expected (W)</th><th>Soiling loss</th></tr></thead><tbody>` +
+      calc.map(r => `<tr><td>${r.date || ""}</td><td>${r.time || ""}</td><td>${r.condition || ""}</td><td class="num">${fmt(r.irradiance, 0)}</td><td class="num">${fmt(r.temperature)}</td><td class="num">${fmt(r.voltage, 2)}</td><td class="num">${fmt(r.current, 2)}</td><td class="num">${fmt(r.p)}</td><td class="num">${fmt(r.e)}</td><td class="num">${fmt(r.loss)} %</td></tr>`).join("") +
+      `</tbody></table></div><p class="fine">Expected power uses Eq. 2 with the panel settings in data.js. ${isFinite(mapeClean) ? `MAPE of the expected-power model on the ${clean.length} reading${clean.length === 1 ? "" : "s"} marked "clean": <b class="mono">${fmt(mapeClean, 2)} %</b>.` : `Mark clean-panel readings with a condition containing the word "clean" to calculate the model's MAPE.`}</p></div>
+      <div class="chart-card" style="margin-top:20px"><h3>Measured vs expected power (experimental)</h3><div class="chart-box"><canvas id="chExp"></canvas></div></div>`;
+    new Chart($("chExp"), {
+      type: "bar",
+      data: { labels: calc.map(r => `${r.date || ""} ${r.time || ""}`.trim()), datasets: [
+        { label: "Expected clean power (W)", data: calc.map(r => r.e), backgroundColor: C.navy5, borderRadius: 4 },
+        { label: "Measured power (W)", data: calc.map(r => r.p), backgroundColor: C.green, borderRadius: 4 }
+      ] },
+      options: { scales: { y: axis("Power (W)", { beginAtZero: true }), x: axis("", { grid: { display: false } }) } }
+    });
+  }
+
+  /* ================= 7. METHODOLOGY ================= */
+  inits.methodology = function () {
+    $("simMape").textContent = fmt(M.estimatorMAPE(), 2) + " %";
+    const parse = s => s.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean).map(Number);
+    $("mGo").addEventListener("click", () => {
+      const a = parse($("mA").value), f = parse($("mF").value), out = $("mOut");
+      if (!a.length || a.length !== f.length) { out.textContent = `Enter the same number of values in both boxes (now ${a.length} and ${f.length}).`; return; }
+      if (a.some(isNaN) || f.some(isNaN)) { out.textContent = "Only numbers, please."; return; }
+      const v = M.mape(a, f);
+      out.textContent = isFinite(v) ? `MAPE = ${v.toFixed(2)} %  (n = ${a.filter(x => x !== 0).length})` : "Actual values must not be zero.";
+    });
+  };
+
+  /* ================= 8. REFERENCES ================= */
+  inits.references = function () {
+    $("refList").innerHTML = SML.REFERENCES.map(r => {
+      const link = r.doi ? `https://doi.org/${r.doi}` : r.url || "";
+      return `<li>${r.authors} (${r.year}). ${r.doi ? r.title + ". <i>" + r.source + "</i>." : "<i>" + r.title + "</i>. " + r.source + "."} ${link ? `<a href="${link}" target="_blank" rel="noopener">${link}</a>` : ""}</li>`;
+    }).join("");
+  };
+
+  function hhmm(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); }
+
+  show();
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+})();
