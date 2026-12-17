@@ -1,5 +1,5 @@
 /* =====================================================================
-   SOLAR MAINTENANCE LAB — PAGE LOGIC
+   SOLVANTIS AI — PAGE LOGIC
    Navigation, interactive controls and charts. Numbers come from
    js/data.js and equations from js/model.js.
    ===================================================================== */

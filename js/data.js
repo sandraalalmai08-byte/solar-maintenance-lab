@@ -1,5 +1,5 @@
 /* =====================================================================
-   SOLAR MAINTENANCE LAB — EDITABLE DATA FILE
+   SOLVANTIS AI — EDITABLE DATA FILE
    ---------------------------------------------------------------------
    This is the ONLY file you need to touch to update numbers.
    - PANEL:      the specifications of the PV module used in the study

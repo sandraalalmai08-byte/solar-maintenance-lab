@@ -1,5 +1,5 @@
 /* =====================================================================
-   SOLAR MAINTENANCE LAB — CALCULATION ENGINE
+   SOLVANTIS AI — CALCULATION ENGINE
    All equations used on the site live here, one function each.
    Nothing in this file is a trained AI model: the "expected power"
    estimator is a k-nearest-neighbours lookup over a SIMULATED clean-panel

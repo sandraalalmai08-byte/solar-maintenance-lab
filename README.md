@@ -1,4 +1,4 @@
-# Solar Maintenance Lab: research website
+# SOLVANTIS AI: research website
 
 Researcher & Maker: Sandra Ali Abdulhadi Alalmai
 

@@ -86,7 +86,7 @@ p{margin:0 0 1em}
 .flow-step small{color:#B6C3DA;font-size:.83rem;line-height:1.4}
 .flow-arrow{align-self:center;color:var(--gold);font-size:1.3rem}
 
-.hero-ar{font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif;font-size:clamp(1.05rem,2vw,1.3rem);color:#D3DCEC;margin:-.4em 0 1.2em;max-width:860px;text-align:left}
+.hero-ar{font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif;font-size:clamp(1.05rem,2vw,1.3rem);color:#D3DCEC;margin:-.4em 0 1.2em;max-width:860px;text-align:start}
 .credit{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(232,185,49,.45);border-radius:12px;padding:14px 18px;margin-bottom:26px;max-width:860px}
 .credit-main{display:flex;flex-direction:column}
 .credit-l{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
@@ -452,3 +452,5 @@ table.data .sw{display:inline-block;width:10px;height:10px;border-radius:3px;mar
   .page{display:block!important;page-break-after:always}
   body{background:#fff}
 }
+.brand-h1{letter-spacing:.04em}
+.brand-h1 span{color:var(--gold)}
