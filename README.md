@@ -41,7 +41,7 @@ The Results page shows these readings under **Part B · Experimental**, separate
 
 **Add a reference.** Add an entry to `SML.REFERENCES` in `js/data.js`. The list is sorted alphabetically automatically.
 
-**After any change**, raise the number in `?v=6` (for example to `?v=7`) on the CSS and JS lines at the top and bottom of `index.html`.
+**After any change**, raise the number in `?v=8` (for example to `?v=9`) on the CSS and JS lines at the top and bottom of `index.html`.
 This makes phones download the new version instead of showing an old saved copy.
 
 ## Data labels
