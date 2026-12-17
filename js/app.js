@@ -212,8 +212,101 @@
   };
 
 
+
+  /* ================= SOLAR PLANNER GAME ================= */
+  function initPlanner() {
+    const P = SML.PLANNER, perPanel = P.panelW / 1000 * P.psh * P.pr; // kWh/day per clean panel
+    const MAXTILES = 48;
+    let type = "house", panels = 0, dust = 0, k = 1, maxPanels = 0, tiles = 0, area = 0;
+    const box = $("gTypes");
+    Object.entries(P.types).forEach(([id, t]) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.t = id; b.innerHTML = `<i>${t.icon}</i>${t.label}`;
+      b.addEventListener("click", () => { type = id; setType(); });
+      box.appendChild(b);
+    });
+    const say = (html) => { $("gMsg").innerHTML = html; };
+    function setType() {
+      const t = P.types[type];
+      [...box.children].forEach(b => b.classList.toggle("on", b.dataset.t === type));
+      $("gArea").min = t.min; $("gArea").max = t.max; $("gArea").step = t.max > 1500 ? 50 : 10; $("gArea").value = t.def;
+      panels = 0; dust = 0; layout(); say(`Great choice: a <b>${t.label.toLowerCase()}</b>. Slide to its size, then tap <b>+ Add panel</b>.`);
+    }
+    function demand() { return area * P.types[type].kwhPerM2; }
+    function needed() { return Math.ceil(demand() / perPanel); }
+    function layout() {
+      const t = P.types[type]; area = +$("gArea").value;
+      const roof = area / t.floors * t.roofShare;
+      maxPanels = Math.max(1, Math.floor(roof / P.panelM2));
+      k = Math.max(1, Math.ceil(maxPanels / MAXTILES));
+      tiles = Math.ceil(maxPanels / k);
+      panels = Math.min(panels, maxPanels);
+      const cols = Math.max(3, Math.min(8, Math.round(Math.sqrt(tiles * 1.6))));
+      const roofEl = $("gRoof");
+      roofEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      roofEl.style.width = Math.min(82, 30 + cols * 6.5) + "%";
+      roofEl.innerHTML = Array.from({ length: tiles }, () => '<div class="g-tile"></div>').join("");
+      $("gAreaO").textContent = area + " m²";
+      $("gLabel").textContent = `${t.icon} ${t.label} · ${area} m²` + (k > 1 ? ` · 1 tile = ${k} panels` : "");
+      draw();
+    }
+    function draw() {
+      const need = needed(), prod = panels * perPanel * (1 - dust / 100), dem = demand();
+      const cov = dem > 0 ? Math.min(prod, dem) / dem * 100 : 0;
+      const on = Math.ceil(panels / k);
+      [...$("gRoof").children].forEach((el, i) => { el.classList.toggle("on", i < on); el.style.setProperty("--dust", (dust / 45 * 0.85).toFixed(2)); });
+      $("gNeed").textContent = fmt(dem, 0) + " kWh/day";
+      $("gPanelsNeed").textContent = need;
+      $("gRoofMax").textContent = maxPanels + " panels";
+      $("gPanels").textContent = panels;
+      $("gProd").textContent = fmt(prod, 1) + " kWh";
+      $("gDust").textContent = fmt(dust, 0) + " %";
+      $("gCov").textContent = fmt(cov, 0) + " %";
+      $("gBar").style.width = Math.min(100, cov) + "%";
+      const stars = cov >= 100 ? 3 : cov >= 80 ? 2 : cov >= 50 ? 1 : 0;
+      $("gStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      $("gPlus").disabled = panels >= maxPanels; $("gMinus").disabled = panels <= 0; $("gClean").disabled = panels <= 0; $("gStorm").disabled = panels <= 0;
+      return { need, prod, dem, cov, stars };
+    }
+    function progressMsg() {
+      const r = draw();
+      if (r.need > maxPanels && panels >= maxPanels) return say(`The roof is full with <b>${maxPanels} panels</b>, giving <b>${fmt(r.cov, 0)} %</b> of the energy this ${P.types[type].label.toLowerCase()} needs. The rest would come from the grid.`);
+      if (r.cov >= 100 && dust === 0) return say(`⭐⭐⭐ <b>Fully powered!</b> ${panels} panels make ${fmt(r.prod, 1)} kWh a day, enough for this building. Now try <b>Sandstorm!</b>`);
+      if (r.cov >= 100) return say(`Still fully powered, even with ${fmt(dust, 0)} % dust.`);
+      say(`<b>${panels}</b> of about <b>${Math.min(r.need, maxPanels)}</b> panels placed: ${fmt(r.cov, 0)} % powered.` + (dust > 0 ? ` Dust is stealing ${fmt(panels * perPanel * dust / 100, 1)} kWh a day.` : ""));
+    }
+    $("gArea").addEventListener("input", () => { layout(); progressMsg(); });
+    $("gPlus").addEventListener("click", () => { panels = Math.min(maxPanels, panels + k); progressMsg(); });
+    $("gMinus").addEventListener("click", () => { panels = Math.max(0, panels - k); progressMsg(); });
+    $("gAuto").addEventListener("click", () => { panels = Math.min(maxPanels, Math.ceil(needed() / k) * k); progressMsg(); });
+    $("gReset").addEventListener("click", setType);
+    $("gStorm").addEventListener("click", () => {
+      const sc = $("gScene"); sc.classList.remove("storming"); void sc.offsetWidth; sc.classList.add("storming");
+      dust = Math.min(45, dust + P.stormDust);
+      const r = draw();
+      say(`🌪 A sandstorm covered the panels: <b>${fmt(dust, 0)} % dust</b>. Production fell to ${fmt(r.prod, 1)} kWh a day (${fmt(r.cov, 0)} % powered). Should we clean? Ask the robot!`);
+    });
+    $("gClean").addEventListener("click", () => {
+      const thr = SML.DECISION.detectionThreshold;
+      if (dust < thr) return say(`🤖 The panels are clean enough (dust below ${thr} %). <b>No cleaning needed</b>, which saves energy and water.`);
+      const dem = demand(), before = panels * perPanel * (1 - dust / 100), afterDust = dust * 0.05, after = panels * perPanel * (1 - afterDust / 100);
+      const usable = (Math.min(after, dem) - Math.min(before, dem)) * P.horizonDays;
+      const cost = panels * P.cleanKWhPerPanel, net = usable - cost, water = panels * P.waterLPerPanel;
+      if (net > 0) {
+        const bot = $("gBot"); bot.classList.remove("run"); void bot.offsetWidth; bot.classList.add("run");
+        setTimeout(() => {
+          dust = afterDust; draw();
+          say(`🤖 <b>Cleaning is worth it!</b> Over ${P.horizonDays} days it gives the building <b>+${fmt(usable, 1)} kWh</b> and uses only ${fmt(cost, 1)} kWh. Net benefit: <b>+${fmt(net, 1)} kWh</b>. Water used: ${fmt(water, 0)} L.`);
+        }, 1300);
+      } else {
+        say(`🤖 <b>Not worth cleaning yet: delay and monitor.</b> The building already gets all the energy it needs, so cleaning would recover only ${fmt(usable, 1)} kWh of <i>usable</i> energy for ${fmt(cost, 1)} kWh of cleaning energy. This is the core idea of the research: clean only when it pays back.`);
+      }
+    });
+    setType();
+  }
+
   /* ================= ENERGY OPTIMIZATION SYSTEM ================= */
   inits.energy = function () {
+    initPlanner();
     const PR = 0.80, RECOVERY = 0.95;
     let rows = [];
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

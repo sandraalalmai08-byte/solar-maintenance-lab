@@ -37,9 +37,11 @@ The Results page shows these readings under **Part B · Experimental**, separate
 
 **Change the building calculator examples.** Edit `SML.BUILDINGS` in `js/data.js` (appliances, solar size, dust, cleaning energy, water) for the Energy Optimization System page.
 
+**Change the Solar Planner game.** Edit `SML.PLANNER` in `js/data.js` (energy per m², floors, panel size, sandstorm dust).
+
 **Add a reference.** Add an entry to `SML.REFERENCES` in `js/data.js`. The list is sorted alphabetically automatically.
 
-**After any change**, raise the number in `?v=5` (for example to `?v=6`) on the CSS and JS lines at the top and bottom of `index.html`.
+**After any change**, raise the number in `?v=6` (for example to `?v=7`) on the CSS and JS lines at the top and bottom of `index.html`.
 This makes phones download the new version instead of showing an old saved copy.
 
 ## Data labels

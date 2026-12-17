@@ -206,3 +206,18 @@ SML.BUILDINGS = {
     ]
   }
 };
+
+/* --- Solar Planner game: typical ESTIMATES (edit freely) ---
+   kwhPerM2 = average electricity use per m² of floor area per day
+   floors   = number of floors (roof area = floor area ÷ floors)
+   roofShare = share of the roof that can hold panels                */
+SML.PLANNER = {
+  panelW: 400, panelM2: 2.0, psh: 6.0, pr: 0.80,
+  cleanKWhPerPanel: 0.02, waterLPerPanel: 1.0, horizonDays: 7, stormDust: 15,
+  types: {
+    house:     { label: "House",     icon: "🏠", kwhPerM2: 0.15, floors: 1, roofShare: 0.6, min: 80,  max: 600,  def: 250 },
+    villa:     { label: "Villa",     icon: "🏡", kwhPerM2: 0.16, floors: 2, roofShare: 0.6, min: 200, max: 1500, def: 450 },
+    apartment: { label: "Apartment", icon: "🏢", kwhPerM2: 0.13, floors: 4, roofShare: 0.5, min: 60,  max: 400,  def: 150 },
+    office:    { label: "Office",    icon: "🏬", kwhPerM2: 0.25, floors: 2, roofShare: 0.6, min: 200, max: 5000, def: 800 }
+  }
+};

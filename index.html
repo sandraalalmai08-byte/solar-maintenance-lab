@@ -8,8 +8,8 @@
 <meta name="description" content="Research website by Sandra Ali Abdulhadi Alalmai: an AI-powered, performance-based solar panel cleaning system that detects soiling-related power loss and decides when cleaning is energetically justified.">
 <meta name="theme-color" content="#0B1D3A">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/fonts.css?v=5">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/fonts.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -418,8 +418,61 @@
       </div>
     </div>
 
-    <h2 class="h-sec spaced">Building Energy Calculator</h2>
-    <div class="banner banner-sim"><span class="tag tag-sim">SIMULATED</span> This calculator uses the equations below with <strong>typical example values</strong> for appliances, solar size, dust and cleaning. Edit any value to match a real building. The results are calculations, not measurements.</div>
+    <h2 class="h-sec spaced">Solar Planner game</h2>
+    <p class="body">Plan solar power for a building in three easy steps, then test what dust does and let the AI decide whether cleaning is worth it.</p>
+    <div class="banner banner-sim"><span class="tag tag-sim">SIMULATED</span> The game uses <strong>typical estimates</strong> (energy use per m², a 400 W panel, 6 peak-sun hours). They are not measurements of a real building. Change them in <span class="mono">js/data.js</span> (SML.PLANNER).</div>
+
+    <div class="game">
+      <div class="game-side card">
+        <p class="g-step"><span>1</span> Choose a building</p>
+        <div class="g-types" id="gTypes"></div>
+        <p class="g-step"><span>2</span> How big is it?</p>
+        <div class="slider"><label for="gArea">Floor area <output id="gAreaO"></output></label><input type="range" id="gArea"></div>
+        <div class="g-need">
+          <div><small>Energy needed</small><b id="gNeed">–</b></div>
+          <div><small>Panels needed</small><b id="gPanelsNeed">–</b></div>
+          <div><small>Roof fits up to</small><b id="gRoofMax">–</b></div>
+        </div>
+        <button type="button" class="g-reset" id="gReset">Start again</button>
+      </div>
+
+      <div class="game-main">
+        <div class="g-scene" id="gScene">
+          <div class="g-sun" aria-hidden="true"></div>
+          <div class="g-label" id="gLabel"></div>
+          <div class="g-roof" id="gRoof" aria-label="Roof with solar panels"></div>
+          <div class="g-bot" id="gBot" aria-hidden="true">🤖</div>
+        </div>
+        <div class="g-toolbar">
+          <div class="g-tool"><p class="g-step"><span>3</span> Add solar panels</p>
+            <div class="g-btns">
+              <button type="button" class="g-btn" id="gMinus" aria-label="Remove panel">−</button>
+              <button type="button" class="g-btn big" id="gPlus">+ Add panel</button>
+              <button type="button" class="g-btn ghost" id="gAuto">Auto-fill</button>
+            </div></div>
+          <div class="g-tool"><p class="g-step"><span>4</span> Test the dust</p>
+            <div class="g-btns">
+              <button type="button" class="g-btn storm" id="gStorm">🌪 Sandstorm!</button>
+              <button type="button" class="g-btn robot" id="gClean">🤖 Clean</button>
+            </div></div>
+        </div>
+        <div class="g-ai" id="gAi"><span class="g-ai-ic">AI</span><p id="gMsg">Choose a building and add panels to start.</p></div>
+        <div class="g-meter">
+          <div class="g-meter-top"><span>House powered by solar</span><b id="gCov">0 %</b></div>
+          <div class="g-bar"><span id="gBar"></span><i class="g-goal" title="100 % = fully powered"></i></div>
+          <div class="g-stars" id="gStars" aria-label="Stars">☆☆☆</div>
+        </div>
+        <div class="g-stats">
+          <div><small>Panels on roof</small><b id="gPanels">0</b></div>
+          <div><small>Solar energy today</small><b id="gProd">0 kWh</b></div>
+          <div><small>Dust on panels</small><b id="gDust">0 %</b></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="adv-calc">
+      <summary>Advanced mode: detailed building energy calculator</summary>
+      <div class="banner banner-sim"><span class="tag tag-sim">SIMULATED</span> This calculator uses the equations below with <strong>typical example values</strong> for appliances, solar size, dust and cleaning. Edit any value to match a real building. The results are calculations, not measurements.</div>
 
     <div class="eo-calc">
       <div class="card">
@@ -459,6 +512,8 @@
         <div class="chart-card"><h3>Daily demand vs solar production</h3><div class="chart-box"><canvas id="chEo"></canvas></div></div>
       </div>
     </div>
+
+    </details>
 
     <h2 class="h-sec spaced">Building energy equations</h2>
     <div class="eq-grid">
@@ -731,9 +786,9 @@
   </div>
 </footer>
 
-<script src="vendor/chart.umd.min.js?v=5"></script>
-<script src="js/data.js?v=5"></script>
-<script src="js/model.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="vendor/chart.umd.min.js?v=6"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/model.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
