@@ -211,6 +211,83 @@
     tabs.children[0].click();
   };
 
+
+  /* ================= ENERGY OPTIMIZATION SYSTEM ================= */
+  inits.energy = function () {
+    const PR = 0.80, RECOVERY = 0.95;
+    let rows = [];
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    function load(type) {
+      const b = SML.BUILDINGS[type];
+      rows = b.appliances.map(a => Object.assign({}, a));
+      $("eoKwp").max = type === "office" ? 200 : 30;   // set limits BEFORE values, or the browser clamps them
+      $("eoCE").max = type === "office" ? 10 : 2;
+      $("eoKwp").value = b.kwp; $("eoPsh").value = b.psh; $("eoLoss").value = b.loss;
+      $("eoCE").value = b.cleaningKWh; $("eoDays").value = b.days; $("eoWater").value = b.waterL;
+      drawRows(); run();
+    }
+    function drawRows() {
+      $("eoRows").innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+        <td><input class="nm" data-k="name" value="${esc(r.name)}" aria-label="Appliance name"></td>
+        <td><input type="number" min="0" step="1" data-k="watts" value="${r.watts}" aria-label="Watts"></td>
+        <td><input type="number" min="0" max="24" step="0.5" data-k="hours" value="${r.hours}" aria-label="Hours per day"></td>
+        <td><input type="number" min="0" step="1" data-k="qty" value="${r.qty}" aria-label="Quantity"></td>
+        <td class="num" data-out="${i}"></td>
+        <td><button type="button" class="rm" data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join("");
+    }
+    $("eoRows").addEventListener("input", e => {
+      const tr = e.target.closest("tr"), k = e.target.dataset.k; if (!tr || !k) return;
+      const r = rows[+tr.dataset.i]; r[k] = k === "name" ? e.target.value : Math.max(0, parseFloat(e.target.value) || 0);
+      if (k === "hours") r.hours = Math.min(24, r.hours);
+      run();
+    });
+    $("eoRows").addEventListener("click", e => { const i = e.target.dataset.rm; if (i == null) return; rows.splice(+i, 1); drawRows(); run(); });
+    $("eoAdd").addEventListener("click", () => { rows.push({ name: "New appliance", watts: 100, hours: 1, qty: 1 }); drawRows(); run(); });
+    document.querySelectorAll(".eo-type button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".eo-type button").forEach(x => x.classList.toggle("on", x === b)); load(b.dataset.type);
+    }));
+    ["eoKwp", "eoPsh", "eoLoss", "eoCE", "eoDays", "eoWater"].forEach(id => $(id).addEventListener("input", run));
+
+    function run() {
+      // Eq. A: E_load = Σ W × h / 1000 (× quantity)
+      let load = 0;
+      rows.forEach((r, i) => { const e = r.watts * r.hours * r.qty / 1000; load += e; const c = document.querySelector(`[data-out="${i}"]`); if (c) c.textContent = fmt(e, 2); });
+      const kwp = +$("eoKwp").value, psh = +$("eoPsh").value, L = +$("eoLoss").value, ce = +$("eoCE").value, days = +$("eoDays").value, water = +$("eoWater").value;
+      $("eoKwpO").textContent = kwp + " kWp"; $("eoPshO").textContent = psh + " h"; $("eoLossO").textContent = L + " %";
+      $("eoCEO").textContent = ce + " kWh"; $("eoDaysO").textContent = days + (days === 1 ? " day" : " days"); $("eoWaterO").textContent = water + " L";
+      const clean = kwp * psh * PR, dusty = clean * (1 - L / 100), after = clean * (1 - (L / 100) * (1 - RECOVERY));
+      const usedD = Math.min(dusty, load), usedA = Math.min(after, load);
+      // Eq. D: coverage = solar used / building demand
+      const covD = load > 0 ? usedD / load * 100 : 0, covA = load > 0 ? usedA / load * 100 : 0;
+      // Eq. C: E_net = E_recovered (usable by the building, over the period) − E_cleaning
+      const recTotal = (after - dusty) * days, recUsable = (usedA - usedD) * days, net = recUsable - ce;
+      const thr = SML.DECISION.detectionThreshold;
+      let level, verdict;
+      if (L < thr) { level = "ok"; verdict = "No cleaning needed (loss below detection threshold)"; }
+      else if (net > 0) { level = "clean"; verdict = "Positive benefit: recommend cleaning"; }
+      else { level = "watch"; verdict = "Low benefit: delay and monitor"; }
+      $("eoLoad").textContent = fmt(load, 1) + " kWh/day"; $("eoClean").textContent = fmt(clean, 1) + " kWh/day"; $("eoDusty").textContent = fmt(dusty, 1) + " kWh/day";
+      $("eoCovD").textContent = fmt(covD, 0) + " %"; $("eoCovC").textContent = fmt(covA, 0) + " %"; $("eoNet").textContent = (net > 0 ? "+" : "") + fmt(net, 1) + " kWh";
+      $("eoVerdict").className = "verdict " + level; $("eoVerdictText").textContent = verdict;
+      const steps = [
+        `The building needs about ${fmt(load, 1)} kWh per day.`,
+        `A clean ${kwp} kWp system would produce about ${fmt(clean, 1)} kWh per day. With ${L} % soiling it produces ${fmt(dusty, 1)} kWh.`,
+        L < thr ? `${L} % is below the ${thr} % detection threshold, so the loss cannot be told apart from normal measurement error.` :
+          `${L} % is above the ${thr} % detection threshold, so it is treated as real soiling.`,
+        `Cleaning would raise production by ${fmt(after - dusty, 1)} kWh per day (${fmt(recTotal, 1)} kWh over ${days} days). Of that, ${fmt(recUsable, 1)} kWh is energy the building actually uses${recUsable < recTotal - 0.05 ? ", because solar already covers most or all of the demand and there is no battery storage" : ""}.`,
+        `One cleaning uses ${ce} kWh, so the net benefit is ${net > 0 ? "+" : ""}${fmt(net, 1)} kWh.`,
+        `Solar coverage would go from ${fmt(covD, 0)} % to ${fmt(covA, 0)} % of the building's demand. Water use (${water} L per cleaning) is reported separately and is not part of the energy balance.`
+      ];
+      $("eoSteps").innerHTML = steps.map(t => `<li>${t}</li>`).join("");
+      chart("chEo", {
+        type: "bar",
+        data: { labels: ["Building demand", "Solar (dusty)", "Solar (after cleaning)"], datasets: [{ label: "kWh/day", data: [load, dusty, after], backgroundColor: [C.navy5, C.red, C.gold6], borderRadius: 8, maxBarThickness: 80 }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw, 1) + " kWh/day" } } }, scales: { y: axis("Energy (kWh/day)", { beginAtZero: true }), x: axis("", { grid: { display: false } }) } }
+      });
+    }
+    load("home");
+  };
+
   /* ================= 6. RESULTS ================= */
   inits.results = function () {
     const colors = { none: C.red, fixed: C.blue, smart: C.gold6 };

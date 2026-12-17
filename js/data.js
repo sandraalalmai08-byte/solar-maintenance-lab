@@ -172,3 +172,37 @@ SML.REFERENCES = [
     url: "https://www.vision2030.gov.sa/"
   }
 ];
+
+/* =====================================================================
+   ENERGY OPTIMIZATION SYSTEM — building calculator presets
+   Typical EXAMPLE values only (edit to match a real building).
+   watts = power of one appliance, hours = hours of use per day,
+   qty = how many. cleaningKWh = energy one cleaning cycle uses,
+   waterL = water per cleaning (reported separately).
+   ===================================================================== */
+SML.BUILDINGS = {
+  home: {
+    label: "Residential home",
+    kwp: 10, psh: 6.0, loss: 12, cleaningKWh: 0.2, days: 7, waterL: 20,
+    appliances: [
+      { name: "Air conditioner (1.5 ton)", watts: 1800, hours: 10, qty: 2 },
+      { name: "Refrigerator (average)", watts: 100, hours: 24, qty: 1 },
+      { name: "LED lighting", watts: 10, hours: 6, qty: 20 },
+      { name: "Water heater", watts: 2000, hours: 1, qty: 1 },
+      { name: "Washing machine", watts: 500, hours: 1, qty: 1 },
+      { name: "Television", watts: 100, hours: 5, qty: 1 },
+      { name: "Laptop", watts: 60, hours: 6, qty: 2 }
+    ]
+  },
+  office: {
+    label: "Commercial building",
+    kwp: 60, psh: 6.0, loss: 12, cleaningKWh: 1.5, days: 7, waterL: 150,
+    appliances: [
+      { name: "Central air conditioning unit", watts: 5000, hours: 10, qty: 4 },
+      { name: "Desktop computer", watts: 150, hours: 9, qty: 30 },
+      { name: "LED lighting", watts: 40, hours: 10, qty: 100 },
+      { name: "Server rack", watts: 1000, hours: 24, qty: 1 },
+      { name: "Printer / copier", watts: 300, hours: 4, qty: 3 }
+    ]
+  }
+};

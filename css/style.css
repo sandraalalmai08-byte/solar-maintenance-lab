@@ -299,6 +299,53 @@ table.data .sw{display:inline-block;width:10px;height:10px;border-radius:3px;mar
 .footer-in>div:first-child{max-width:520px}
 .legend{display:flex;flex-direction:column;gap:8px}
 
+
+/* ---------- Energy Optimization System ---------- */
+.eo-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+.eo-big{font-family:var(--serif);font-size:clamp(1.1rem,1.8vw,1.3rem);color:var(--navy);line-height:1.55;margin:0}
+.eo-illus{width:100%;height:auto;border-radius:16px;box-shadow:var(--shadow)}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.module{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);color:var(--navy);position:relative;border-top:3px solid var(--gold)}
+.module svg{width:44px;height:44px;margin-bottom:10px}
+.m-n{display:block;font:500 .72rem var(--mono);color:var(--gold-600);letter-spacing:.08em;text-transform:uppercase}
+.module h3{margin:.2em 0 .5em}
+.module p{color:#3B4A63;margin:0;font-size:.94rem}
+.eo-split{margin-top:12px}
+.flow{display:flex;flex-direction:column;align-items:stretch;background:var(--navy);border-radius:var(--radius);padding:22px}
+.flow-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px;text-align:center;color:#fff}
+.flow-box b{display:block}
+.flow-box small{display:block;color:#B6C3DA;font-size:.8rem;margin-top:2px}
+.flow-box.gold{border-color:var(--gold);background:rgba(232,185,49,.12)}
+.flow-box.gold small{color:var(--gold);font-size:.9rem}
+.flow-down{color:var(--gold);text-align:center;font-size:1.1rem;line-height:1.6}
+.flow-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.flow-out{border-radius:10px;padding:12px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px}
+.flow-out span{font-size:1.1rem}
+.flow-out small{color:#C9D4E8;font-size:.8rem}
+.flow-out.ok{background:rgba(31,138,91,.3);border:1px solid rgba(31,138,91,.7)}
+.flow-out.wait{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
+.eo-calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.eo-out{display:flex;flex-direction:column;gap:20px;min-width:0}
+.eo-type{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.eo-type button{font:600 .9rem var(--sans);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--mist);color:var(--navy-500);cursor:pointer}
+.eo-type button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.eo-table td{padding:6px 6px}
+.eo-table input{font:inherit;font-size:.85rem;width:100%;min-width:52px;border:1px solid #C9D2E2;border-radius:7px;padding:6px 7px;background:#fff;color:var(--ink)}
+.eo-table input.nm{min-width:130px}
+.eo-table input[data-k=watts]{min-width:72px}
+.eo-table input[data-k=hours]{min-width:56px}
+.eo-table input[data-k=qty]{min-width:50px}
+.eo-out .kpi b{font-size:1.15rem;white-space:nowrap}
+.eo-table td.num{font-size:.85rem}
+.eo-table .rm{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
+.eo-table .rm:hover{color:var(--red)}
+.btn-add{margin-top:10px;font:600 .85rem var(--sans);border:1px dashed var(--navy-500);background:none;color:var(--navy-500);border-radius:9px;padding:8px 14px;cursor:pointer}
+.btn-add:hover{background:var(--mist)}
+.mt{margin-top:24px}
+@media (max-width:1100px){.eo-calc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.eo-hero{grid-template-columns:minmax(0,1fr)}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.modules{grid-template-columns:minmax(0,1fr)}}
+
 /* ---------- Responsive ---------- */
 @media (max-width:1100px){
   .nav{position:fixed;top:68px;left:0;right:0;flex-direction:column;background:var(--navy-900);padding:12px 16px 20px;gap:4px;border-bottom:1px solid rgba(232,185,49,.25);transform:translateY(-120%);transition:transform .25s ease;max-height:calc(100vh - 68px);overflow:auto}
